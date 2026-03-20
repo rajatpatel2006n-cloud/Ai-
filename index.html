@@ -1,0 +1,178 @@
+<!DOCTYPE html><html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Universal AI Chat</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      display: flex;
+      height: 100vh;
+    }.sidebar {
+  width: 260px;
+  background: #020617;
+  padding: 16px;
+  border-right: 1px solid #1e293b;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar h2 {
+  font-size: 18px;
+  margin-bottom: 16px;
+}
+
+.chat-list {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.chat-item {
+  padding: 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 8px;
+}
+
+.chat-item:hover { background: #1e293b; }
+
+.new-chat {
+  padding: 10px;
+  background: #3b82f6;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  cursor: pointer;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chat-window {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.message {
+  max-width: 70%;
+  padding: 12px;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.user { background: #2563eb; align-self: flex-end; }
+.ai { background: #1e293b; align-self: flex-start; }
+
+.input-bar {
+  display: flex;
+  padding: 16px;
+  border-top: 1px solid #1e293b;
+  gap: 10px;
+}
+
+textarea {
+  flex: 1;
+  resize: none;
+  border-radius: 10px;
+  border: none;
+  padding: 10px;
+  font-size: 14px;
+}
+
+button.send {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: none;
+  background: #22c55e;
+  color: white;
+  cursor: pointer;
+}
+
+  </style>
+</head>
+<body>  <div class="sidebar">
+    <h2>Chats</h2>
+    <div class="chat-list" id="chatList"></div>
+    <button class="new-chat" onclick="createChat()">+ New Chat</button>
+  </div>  <div class="main">
+    <div class="chat-window" id="chatWindow"></div>
+    <div class="input-bar">
+      <textarea id="input" rows="1" placeholder="Ask anything..."></textarea>
+      <button class="send" onclick="sendMessage()">Send</button>
+    </div>
+  </div><script>
+let chats = [];
+let currentChat = null;
+
+function createChat() {
+  const chat = { id: Date.now(), messages: [] };
+  chats.push(chat);
+  currentChat = chat;
+  renderChats();
+  renderMessages();
+}
+
+function renderChats() {
+  const list = document.getElementById('chatList');
+  list.innerHTML = '';
+  chats.forEach(chat => {
+    const div = document.createElement('div');
+    div.className = 'chat-item';
+    div.innerText = 'Chat ' + chat.id;
+    div.onclick = () => {
+      currentChat = chat;
+      renderMessages();
+    };
+    list.appendChild(div);
+  });
+}
+
+function renderMessages() {
+  const windowEl = document.getElementById('chatWindow');
+  windowEl.innerHTML = '';
+
+  if (!currentChat) return;
+
+  currentChat.messages.forEach(msg => {
+    const div = document.createElement('div');
+    div.className = 'message ' + msg.role;
+    div.innerText = msg.text;
+    windowEl.appendChild(div);
+  });
+
+  windowEl.scrollTop = windowEl.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('input');
+  const text = input.value.trim();
+  if (!text || !currentChat) return;
+
+  currentChat.messages.push({ role: 'user', text });
+  input.value = '';
+  renderMessages();
+
+  fakeAIResponse(text);
+}
+
+function fakeAIResponse(userText) {
+  const response = 'AI Response to: ' + userText;
+
+  setTimeout(() => {
+    currentChat.messages.push({ role: 'ai', text: response });
+    renderMessages();
+  }, 800);
+}
+
+createChat();
+</script></body>
+</html>
